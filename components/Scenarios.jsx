@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { PageHead, Card, Kpi, Chart, Tabs, Range, Modal, Empty, useAutosave, SaveState } from '@pillar/core/ui';
-import { api, toCSV, download } from '@pillar/core/fmt';
+import { api, toCSV, download, signed, article } from '@pillar/core/fmt';
 import { simulate, fundToCover, cleanLevers, condWord, DEFAULT_LEVERS } from '@/lib/sim';
 import { jmd, jk, n0, pct, siteParts, baselineOf } from './util';
 
@@ -55,8 +55,8 @@ export default function Scenarios({ data, initialSite }) {
     <div className="grid g4" style={{ marginBottom: 16 }}>
       <Kpi label="Visitors admitted, year 1" value={n0(R.y1.admitted)} note={R.y1.turned > 1 ? `${n0(R.y1.turned)} turned away · ${n0(R.y1.crowdDays)} crowded days` : `${n0(R.y1.crowdDays)} crowded days`} tone={R.y1.crowdDays > 60 ? 'warn' : ''} />
       <Kpi label="Ticket revenue, year 1" value={jk(R.y1.tickets)} note={`Average ticket ${jmd(R.avgPrice)} · net ${jk(R.y1.net)}`} tone={R.y1.net < 0 ? 'bad' : ''} />
-      <Kpi label="Preservation covered, year 1" value={pct(R.y1.cover)} note={need == null ? 'Tickets alone cannot cover it' : `Needs a ${need.toFixed(1)}% fund to cover fully`} tone={R.y1.cover >= 1 ? 'ok' : R.y1.cover >= 0.7 ? 'warn' : 'bad'} />
-      <Kpi label={`Condition after ${R.L.years} years`} value={<><span className={`tag ${tone}`}>{word}</span> {R.condEnd.toFixed(0)}</>} note={`${R.condChange >= 0 ? '+' : ''}${R.condChange.toFixed(1)} from ${site.condition.toFixed(0)} today`} tone={tone} />
+      <Kpi label="Preservation covered, year 1" value={pct(R.y1.cover)} note={need == null ? 'Tickets alone cannot cover it' : `Needs ${article(need.toFixed(1))} ${need.toFixed(1)}% fund to cover fully`} tone={R.y1.cover >= 1 ? 'ok' : R.y1.cover >= 0.7 ? 'warn' : 'bad'} />
+      <Kpi label={`Condition after ${R.L.years} years`} value={<><span className={`tag ${tone}`}>{word}</span> {R.condEnd.toFixed(0)}</>} note={`${signed(R.condChange, 1)} from ${site.condition.toFixed(0)} today`} tone={tone} />
     </div>
     <div className="grid sc-grid">
       <Card title="Levers" sub={sc?.is_baseline ? 'This is the baseline plan for the site.' : 'Compared against the baseline below.'}

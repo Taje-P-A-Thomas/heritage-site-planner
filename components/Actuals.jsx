@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { PageHead, Card, Kpi, Chart, Modal, Empty } from '@pillar/core/ui';
-import { api, toCSV, download } from '@pillar/core/fmt';
+import { api, toCSV, download, signed } from '@pillar/core/fmt';
 import { simulate } from '@/lib/sim';
 import { jk, n0, pct, monthLabel, siteParts, baselineOf } from './util';
 
@@ -40,7 +40,7 @@ export default function Actuals({ data, initialSite }) {
     </PageHead>
     <div className="grid g4" style={{ marginBottom: 16 }}>
       <Kpi label="Months logged" value={rows.length} note={rows.length ? `${monthLabel(chron[0].month)} to ${monthLabel(rows[0].month)}` : 'None yet'} />
-      <Kpi label="Visitors vs plan" value={sumP ? pct(sumV / sumP - 1, 1).replace(/^(?!-)/, '+') : '—'} note={`${n0(sumV)} actual, ${n0(sumP)} planned`} tone={varTag(sumP ? sumV / sumP - 1 : null)} />
+      <Kpi label="Visitors vs plan" value={sumP ? `${signed((sumV / sumP - 1) * 100, 1)}%` : '—'} note={`${n0(sumV)} actual, ${n0(sumP)} planned`} tone={varTag(sumP ? sumV / sumP - 1 : null)} />
       <Kpi label="Tickets vs plan" value={sumPT ? pct(sumT / sumPT - 1, 1).replace(/^(?!-)/, '+') : '—'} note={`${jk(sumT)} actual`} tone={varTag(sumPT ? sumT / sumPT - 1 : null)} />
       <Kpi label="Revenue per visitor" value={sumV && tr.length ? jk(sumT / tr.reduce((a, r) => a + r.visitors, 0)) : '—'} note={plan ? `Plan: ${jk(plan.avgPrice)}` : ''} />
     </div>
@@ -60,8 +60,8 @@ export default function Actuals({ data, initialSite }) {
     {rows.length > 0 && <Card title="Months" style={{ marginTop: 16 }}>
       <div className="tbl-wrap"><table><thead><tr><th>Month</th><th>Visitors</th><th>Plan</th><th>Variance</th><th>Tickets</th><th>Plan</th><th>Variance</th><th>Per visitor</th><th>Note</th><th /></tr></thead>
         <tbody>{rows.map((r) => <tr key={r.id}>
-          <td>{monthLabel(r.month)}</td><td>{n0(r.visitors)}</td><td className="note">{n0(r.pv)}</td><td><span className={`tag ${varTag(r.vv)}`}>{r.vv == null ? '—' : `${r.vv > 0 ? '+' : ''}${(r.vv * 100).toFixed(0)}%`}</span></td>
-          <td>{r.tickets_jmd == null ? '—' : jk(r.tickets_jmd)}</td><td className="note">{jk(r.pt)}</td><td>{r.tv == null ? '—' : <span className={`tag ${varTag(r.tv)}`}>{`${r.tv > 0 ? '+' : ''}${(r.tv * 100).toFixed(0)}%`}</span>}</td>
+          <td>{monthLabel(r.month)}</td><td>{n0(r.visitors)}</td><td className="note">{n0(r.pv)}</td><td><span className={`tag ${varTag(r.vv)}`}>{r.vv == null ? '—' : `${signed(r.vv * 100, 0)}%`}</span></td>
+          <td>{r.tickets_jmd == null ? '—' : jk(r.tickets_jmd)}</td><td className="note">{jk(r.pt)}</td><td>{r.tv == null ? '—' : <span className={`tag ${varTag(r.tv)}`}>{`${signed(r.tv * 100, 0)}%`}</span>}</td>
           <td>{r.perVisit == null ? '—' : jk(r.perVisit)}</td><td className="note">{r.note}</td><td><button className="btn sm ghost" onClick={() => del(r.id)} title="Delete month">✕</button></td>
         </tr>)}</tbody></table></div>
     </Card>}
