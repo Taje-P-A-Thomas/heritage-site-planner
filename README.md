@@ -4,7 +4,7 @@ Balance visitor revenue against the cost of keeping a heritage site standing, wi
 
 **Live demo:** https://taje-heritage-simulator.vercel.app  
 **Portfolio pillar:** Ventures & Strategy  
-**More of my work:** [all projects](https://github.com/Taje-P-A-Thomas/Taje_P_A_Thomas_AI_Systems_Portfolio)
+**More of my work:** [all projects](https://github.com/Taje-P-A-Thomas?tab=repositories)
 
 ![Screenshot](docs/screenshot.jpg)
 
