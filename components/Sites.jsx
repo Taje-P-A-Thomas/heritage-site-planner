@@ -45,16 +45,17 @@ function TierRow({ t, onChange, onDelete }) {
   const dirty = ['name', 'currency', 'price', 'share', 'spend_jmd', 'wear'].some((k) => f[k] !== t[k]);
   const save = async () => { setErr(''); try { onChange((await api(`/api/tiers/${t.id}`, { method: 'PATCH', body: f })).tier); } catch (x) { setErr(x.message); } };
   const del = async () => { setErr(''); try { await api(`/api/tiers/${t.id}`, { method: 'DELETE' }); onDelete(t.id); } catch (x) { setErr(x.message); } };
+  const enter = (e) => { if (e.key === 'Enter' && dirty) { e.preventDefault(); save(); } };
   const set = (k, num) => (e) => setF((s) => ({ ...s, [k]: num ? +e.target.value : e.target.value }));
   return (<>
     <tr>
-      <td><input value={f.name} onChange={set('name')} maxLength={60} /></td>
-      <td><select value={f.currency} onChange={set('currency')}><option>JMD</option><option>USD</option></select></td>
-      <td><input type="number" min={0} value={f.price} onChange={set('price', 1)} className="w90" /></td>
-      <td><input type="number" min={0} max={100} value={f.share} onChange={set('share', 1)} className="w70" /></td>
-      <td><input type="number" min={0} value={f.spend_jmd} onChange={set('spend_jmd', 1)} className="w90" /></td>
-      <td><input type="number" min={0} max={5} step={0.1} value={f.wear} onChange={set('wear', 1)} className="w70" /></td>
-      <td className="btns">{dirty && <button className="btn sm" onClick={save}>Save</button>}<button className="btn sm ghost" onClick={del} title="Delete tier">✕</button></td>
+      <td><input value={f.name} onChange={set('name')} maxLength={60} aria-label="Tier name" onKeyDown={enter} /></td>
+      <td><select value={f.currency} onChange={set('currency')} aria-label={`${f.name || 'Tier'}: currency`}><option>JMD</option><option>USD</option></select></td>
+      <td><input type="number" min={0} value={f.price} onChange={set('price', 1)} className="w90" aria-label={`${f.name || 'Tier'}: price in ${f.currency}`} onKeyDown={enter} /></td>
+      <td><input type="number" min={0} max={100} value={f.share} onChange={set('share', 1)} className="w70" aria-label={`${f.name || 'Tier'}: share of visitors, %`} onKeyDown={enter} /></td>
+      <td><input type="number" min={0} value={f.spend_jmd} onChange={set('spend_jmd', 1)} className="w90" aria-label={`${f.name || 'Tier'}: food and shop spend, J$`} onKeyDown={enter} /></td>
+      <td><input type="number" min={0} max={5} step={0.1} value={f.wear} onChange={set('wear', 1)} className="w70" aria-label={`${f.name || 'Tier'}: wear factor`} onKeyDown={enter} /></td>
+      <td className="btns">{dirty && <button className="btn sm" onClick={save}>Save</button>}<button className="btn sm ghost" onClick={del} title="Delete tier" aria-label={`Delete tier ${f.name}`}>✕</button></td>
     </tr>
     {err && <tr><td colSpan={7}><div className="err">{err}</div></td></tr>}
   </>);
