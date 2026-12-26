@@ -1,5 +1,7 @@
 # Heritage Site Planner
 
+![CI](https://github.com/Taje-P-A-Thomas/heritage-site-planner/actions/workflows/ci.yml/badge.svg)
+
 Balance visitor revenue against the cost of keeping a heritage site standing, with five-year scenarios for revenue, crowding and condition.
 
 **Live demo:** https://taje-heritage-simulator.vercel.app  
@@ -50,6 +52,12 @@ Each fictional site, inspired by Jamaican great houses and the archaeology of Po
 ## Outcome
 
 A concept with fictional sites and figures. It shows how a heritage site can stay open and stay standing at the same time.
+
+## Checks
+
+`npm run lint`, `npm run format:check` and `npm test` (unit tests of the calculations) run anywhere.
+`npm run build && npm run test:smoke` starts the app against a Postgres `DATABASE_URL` and opens every page.
+GitHub Actions runs all of these on every push.
 
 ## Run it on your own computer
 
