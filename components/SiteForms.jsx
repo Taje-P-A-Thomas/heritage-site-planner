@@ -5,19 +5,25 @@ import { Num } from '@pillar/core/ui';
 import { api } from '@pillar/core/fmt';
 import { MONTHS } from './util';
 
+/** @typedef {import('./Sites.jsx').SiteDraft} SiteDraft */
+/** @typedef {import('@/lib/types').Tier} Tier */
+/**
+ * @param {{ initial: SiteDraft, onSave: (f: SiteDraft) => Promise<void>, onClose: () => void }} props
+ */
 export function SiteForm({ initial, onSave, onClose }) {
   const [f, setF] = useState(initial);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  const set = (k) => (v) => setF((s) => ({ ...s, [k]: v }));
-  const save = async (e) => {
+  const set = (/** @type {keyof SiteDraft} */ k) => (/** @type {SiteDraft[typeof k]} */ v) =>
+    setF((s) => ({ ...s, [k]: v }));
+  const save = async (/** @type {import('react').FormEvent} */ e) => {
     e.preventDefault();
     setBusy(true);
     setErr('');
     try {
       await onSave(f);
     } catch (x) {
-      setErr(x.message);
+      setErr(/** @type {Error} */ (x).message);
     }
     setBusy(false);
   };
@@ -171,18 +177,24 @@ export function SiteForm({ initial, onSave, onClose }) {
   );
 }
 
+/** @param {{ t: Tier, onChange: (t: Tier) => void, onDelete: (id: number) => void }} props */
 export function TierRow({ t, onChange, onDelete }) {
   const [f, setF] = useState(t);
   const [err, setErr] = useState('');
-  const dirty = ['name', 'currency', 'price', 'share', 'spend_jmd', 'wear'].some(
-    (k) => f[k] !== t[k],
-  );
+  const dirty = /** @type {(keyof Tier)[]} */ ([
+    'name',
+    'currency',
+    'price',
+    'share',
+    'spend_jmd',
+    'wear',
+  ]).some((k) => f[k] !== t[k]);
   const save = async () => {
     setErr('');
     try {
       onChange((await api(`/api/tiers/${t.id}`, { method: 'PATCH', body: f })).tier);
     } catch (x) {
-      setErr(x.message);
+      setErr(/** @type {Error} */ (x).message);
     }
   };
   const del = async () => {
@@ -191,17 +203,20 @@ export function TierRow({ t, onChange, onDelete }) {
       await api(`/api/tiers/${t.id}`, { method: 'DELETE' });
       onDelete(t.id);
     } catch (x) {
-      setErr(x.message);
+      setErr(/** @type {Error} */ (x).message);
     }
   };
-  const enter = (e) => {
+  const enter = (/** @type {import('react').KeyboardEvent} */ e) => {
     if (e.key === 'Enter' && dirty) {
       e.preventDefault();
       save();
     }
   };
-  const set = (k, num) => (e) =>
-    setF((s) => ({ ...s, [k]: num ? +e.target.value : e.target.value }));
+  /** @param {keyof Tier} k @param {boolean | number} [num] read the box as a number */
+  const set =
+    (k, num) =>
+    (/** @type {import('react').ChangeEvent<HTMLInputElement | HTMLSelectElement>} */ e) =>
+      setF((s) => ({ ...s, [k]: num ? +e.target.value : e.target.value }));
   return (
     <>
       <tr>

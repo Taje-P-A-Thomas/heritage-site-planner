@@ -1,7 +1,7 @@
 // The scenario sliders: [field, label, min, max, step, how the value is shown].
 import { jk, n0 } from './util';
 
-/** @type {Array<[string, string, number, number, number, (v: number) => string]>} */
+/** @type {Array<[import('@/lib/sim').LeverKey, string, number, number, number, (v: number) => string]>} */
 export const LEVERS = [
   ['annual_visitors', 'Visitor demand, year 1', 0, 600000, 1000, n0],
   ['growth_pct', 'Demand growth per year', -20, 30, 0.5, (v) => `${v}%`],

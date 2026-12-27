@@ -17,11 +17,16 @@ import { simulate, fundToCover, cleanLevers, condWord, DEFAULT_LEVERS } from '@/
 import { jmd, jk, n0, pct, siteParts, baselineOf } from './util';
 import { LEVERS } from './levers';
 
+/** @typedef {import('@/lib/types').Scenario} Scenario */
+/** @param {{ data: import('@/lib/types').AllData, initialSite: number | null }} props */
 export default function Scenarios({ data, initialSite }) {
   const [scs, setScs] = useState(data.scenarios);
   const d = { ...data, scenarios: scs };
   const [sid, setSid] = useState(
-    data.sites.some((s) => s.id === initialSite) ? initialSite : data.sites[0]?.id,
+    // The chosen site, else the first (undefined only when there are no sites, shown as empty).
+    /** @type {number} */ (
+      data.sites.some((s) => s.id === initialSite) ? initialSite : data.sites[0]?.id
+    ),
   );
   const { site, tiers, scenarios } = siteParts(d, sid);
   const [cid, setCid] = useState(baselineOf(scenarios)?.id);
@@ -29,9 +34,11 @@ export default function Scenarios({ data, initialSite }) {
   const [L, setL] = useState(cleanLevers(sc?.levers));
   const [notes, setNotes] = useState(sc?.notes || '');
   const [view, setView] = useState('cond');
-  const [dlg, setDlg] = useState(null);
+  const [dlg, setDlg] = useState(
+    /** @type {{ kind: 'copy' | 'new' | 'rename', name: string } | null} */ (null),
+  );
   const [err, setErr] = useState('');
-  const patchLocal = (s) =>
+  const patchLocal = (/** @type {Scenario} */ s) =>
     setScs((x) =>
       x.map((y) =>
         y.id === s.id
@@ -52,12 +59,12 @@ export default function Scenarios({ data, initialSite }) {
         : null,
     [sc?.id],
   );
-  const pick = (s) => {
+  const pick = (/** @type {Scenario} */ s) => {
     setCid(s.id);
     setL(cleanLevers(s.levers));
     setNotes(s.notes || '');
   };
-  const pickSite = (id) => {
+  const pickSite = (/** @type {number} */ id) => {
     setSid(id);
     const b = baselineOf(d.scenarios.filter((s) => s.site_id === id));
     if (b) pick(b);
@@ -86,15 +93,16 @@ export default function Scenarios({ data, initialSite }) {
       </Empty>
     );
   const [tone, word] = condWord(R.condEnd);
-  const act = async (fn) => {
+  const act = async (/** @type {() => Promise<unknown>} */ fn) => {
     setErr('');
     try {
       await fn();
       setDlg(null);
     } catch (x) {
-      setErr(x.message);
+      setErr(/** @type {Error} */ (x).message);
     }
   };
+  /** @param {string} name @param {boolean} copy */
   const create = (name, copy) =>
     act(async () => {
       const r = await api('/api/scenarios', {
@@ -108,7 +116,7 @@ export default function Scenarios({ data, initialSite }) {
       setScs((x) => [...x, r.scenario]);
       pick(r.scenario);
     });
-  const rename = (name) =>
+  const rename = (/** @type {string} */ name) =>
     act(async () =>
       patchLocal(
         (await api(`/api/scenarios/${sc.id}`, { method: 'PATCH', body: { name } })).scenario,
@@ -201,7 +209,9 @@ export default function Scenarios({ data, initialSite }) {
         </select>
         <select
           value={sc?.id}
-          onChange={(e) => pick(scenarios.find((s) => s.id === +e.target.value))}
+          onChange={(e) =>
+            pick(/** @type {Scenario} */ (scenarios.find((s) => s.id === +e.target.value)))
+          }
           style={{ width: 'auto' }}
         >
           {scenarios.map((s) => (

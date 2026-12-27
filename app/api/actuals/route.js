@@ -11,6 +11,7 @@ export const POST = handler(db, async ({ user, body }) => {
   const sid = int(body.site_id);
   if (!(await db.one('SELECT id FROM hs_sites WHERE id = $1 AND user_id = $2', [sid, user.id])))
     throw fail(404, 'Site not found.');
+  /** @type {Record<string, unknown>[]} */
   const list = Array.isArray(body.rows) ? body.rows : [body];
   if (!list.length || list.length > 600) throw fail(400, 'Send between 1 and 600 months.');
   const max = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 7);

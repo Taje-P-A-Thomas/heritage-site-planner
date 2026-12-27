@@ -6,20 +6,27 @@ import { simulate } from '@/lib/sim';
 import { jk, n0, pct, monthLabel, siteParts, baselineOf } from './util';
 
 const thisMonth = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 7);
+/** @typedef {import('@/lib/types').Actual} Actual */
+/** @param {number | null | undefined} v how far off plan, 0.1 for 10% */
 const varTag = (v) =>
   v == null ? '' : Math.abs(v) <= 0.05 ? 'ok' : Math.abs(v) <= 0.15 ? 'warn' : 'bad';
 
+/** @param {{ data: import('@/lib/types').AllData, initialSite: number | null }} props */
 export default function Actuals({ data, initialSite }) {
   const [acts, setActs] = useState(data.actuals);
   const d = { ...data, actuals: acts };
   const [sid, setSid] = useState(
-    data.sites.some((s) => s.id === initialSite) ? initialSite : data.sites[0]?.id,
+    // The chosen site, else the first (undefined only when there are no sites, shown as empty).
+    /** @type {number} */ (
+      data.sites.some((s) => s.id === initialSite) ? initialSite : data.sites[0]?.id
+    ),
   );
   const { site, tiers, scenarios } = siteParts(d, sid);
   const base = baselineOf(scenarios);
   const [f, setF] = useState({ month: thisMonth(), visitors: '', tickets_jmd: '', note: '' });
   const [err, setErr] = useState('');
-  const [paste, setPaste] = useState(null);
+  // The paste box's text, or null while it is closed.
+  const [paste, setPaste] = useState(/** @type {string | null} */ (null));
   const [pErr, setPErr] = useState('');
   const plan = useMemo(
     () => (site && base && tiers.length ? simulate(site, tiers, base.levers) : null),
@@ -46,10 +53,13 @@ export default function Actuals({ data, initialSite }) {
   if (!site) return <Empty title="No sites yet">Add a site on the Sites page first.</Empty>;
   const sumV = rows.reduce((a, r) => a + r.visitors, 0),
     sumP = rows.reduce((a, r) => a + (r.pv || 0), 0);
-  const tr = rows.filter((r) => r.tickets_jmd != null);
+  // Months with ticket takings.
+  const tr = /** @type {(typeof rows[number] & { tickets_jmd: number })[]} */ (
+    rows.filter((r) => r.tickets_jmd != null)
+  );
   const sumT = tr.reduce((a, r) => a + r.tickets_jmd, 0),
     sumPT = tr.reduce((a, r) => a + (r.pt || 0), 0);
-  const merge = (saved) =>
+  const merge = (/** @type {Actual[]} */ saved) =>
     setActs((x) => [
       ...x.filter(
         (a) =>
@@ -57,28 +67,29 @@ export default function Actuals({ data, initialSite }) {
       ),
       ...saved,
     ]);
-  const add = async (e) => {
+  const add = async (/** @type {import('react').FormEvent} */ e) => {
     e.preventDefault();
     setErr('');
     try {
       merge((await api('/api/actuals', { method: 'POST', body: { site_id: sid, ...f } })).saved);
       setF({ ...f, visitors: '', tickets_jmd: '', note: '' });
     } catch (x) {
-      setErr(x.message);
+      setErr(/** @type {Error} */ (x).message);
     }
   };
-  const del = async (id) => {
+  const del = async (/** @type {number} */ id) => {
     setErr('');
     try {
       await api(`/api/actuals/${id}`, { method: 'DELETE' });
       setActs((x) => x.filter((a) => a.id !== id));
     } catch (x) {
-      setErr(x.message);
+      setErr(/** @type {Error} */ (x).message);
     }
   };
   const doPaste = async () => {
     setPErr('');
-    const lines = paste
+    // Only reachable from the paste dialog, which is open while paste is set.
+    const lines = /** @type {string} */ (paste)
       .split(/\r?\n/)
       .map((l) => l.trim())
       .filter(Boolean);
@@ -96,7 +107,7 @@ export default function Actuals({ data, initialSite }) {
       );
       setPaste(null);
     } catch (x) {
-      setPErr(x.message);
+      setPErr(/** @type {Error} */ (x).message);
     }
   };
   const chron = [...rows].reverse();

@@ -6,8 +6,9 @@ import { cleanLevers, simulate, fundToCover, condWord, DEFAULT_LEVERS } from '..
 register('./helpers/next-resolve.mjs', import.meta.url);
 const { siteFields, tierFields, monthDate } = await import('../lib/fields.js');
 
+/** @param {number | null} a @param {number} b @param {number} [eps] */
 const close = (a, b, eps = 1e-6) =>
-  assert.ok(Math.abs(a - b) < eps * Math.max(1, Math.abs(b)), `${a} is not ${b}`);
+  assert.ok(Math.abs(Number(a) - b) < eps * Math.max(1, Math.abs(b)), `${a} is not ${b}`);
 const site = {
   season: Array(12).fill(1),
   fx: 157,
@@ -20,6 +21,7 @@ const site = {
   preservation_monthly: 1000000,
   staff_monthly: 0,
 };
+/** @type {import('../lib/sim.js').SimTier[]} */
 const tiers = [{ currency: 'JMD', price: 1000, share: 100, spend_jmd: 0, wear: 0 }];
 const levers = {
   annual_visitors: 120000,

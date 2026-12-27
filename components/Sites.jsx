@@ -7,6 +7,11 @@ import { simulate, condWord } from '@/lib/sim';
 import { jmd, jk, n0, pct, MONTHS, siteParts, baselineOf } from './util';
 import { SiteForm, TierRow } from './SiteForms';
 
+/** @typedef {import('@/lib/types').Site} Site */
+/** @typedef {import('@/lib/types').Tier} Tier */
+/** A site being added (no id yet) or edited. */
+/** @typedef {Omit<Site, 'id'> & { id?: number }} SiteDraft */
+/** @type {SiteDraft} */
 const BLANK = {
   name: '',
   kind: 'Great house',
@@ -25,17 +30,23 @@ const BLANK = {
   color: '#92400e',
 };
 
+/** @param {{ data: import('@/lib/types').AllData }} props */
 export default function Sites({ data: d0 }) {
   const [d, setD] = useState(d0);
-  const [edit, setEdit] = useState(null);
-  const [open, setOpen] = useState(d0.sites[0]?.id);
+  const [edit, setEdit] = useState(/** @type {SiteDraft | null} */ (null));
+  const [open, setOpen] = useState(/** @type {number | null | undefined} */ (d0.sites[0]?.id));
   const [err, setErr] = useState('');
   const rows = useMemo(
     () =>
       d.sites.map((s) => {
         const p = siteParts(d, s.id);
         const b = baselineOf(p.scenarios);
-        return { ...p, base: b, r: b && p.tiers.length ? simulate(s, p.tiers, b.levers) : null };
+        return {
+          ...p,
+          site: s,
+          base: b,
+          r: b && p.tiers.length ? simulate(s, p.tiers, b.levers) : null,
+        };
       }),
     [d],
   );
@@ -44,10 +55,12 @@ export default function Sites({ data: d0 }) {
       x.r ? { v: a.v + x.r.y1.admitted, t: a.t + x.r.y1.tickets, gap: a.gap + x.r.gapToCover } : a,
     { v: 0, t: 0, gap: 0 },
   );
-  const saveSite = async (f) => {
-    if (edit.id) {
-      const r = await api(`/api/sites/${edit.id}`, { method: 'PATCH', body: f });
-      setD((x) => ({ ...x, sites: x.sites.map((s) => (s.id === edit.id ? r.site : s)) }));
+  const saveSite = async (/** @type {SiteDraft} */ f) => {
+    // Saving happens from the dialog, which is open while a site is being edited.
+    const cur = /** @type {SiteDraft} */ (edit);
+    if (cur.id) {
+      const r = await api(`/api/sites/${cur.id}`, { method: 'PATCH', body: f });
+      setD((x) => ({ ...x, sites: x.sites.map((s) => (s.id === cur.id ? r.site : s)) }));
     } else {
       await api('/api/sites', { method: 'POST', body: f });
       location.reload();
@@ -55,7 +68,7 @@ export default function Sites({ data: d0 }) {
     }
     setEdit(null);
   };
-  const delSite = async (s) => {
+  const delSite = async (/** @type {Site} */ s) => {
     if (!confirm(`Delete ${s.name}, its tiers, scenarios and actual visits?`)) return;
     setErr('');
     try {
@@ -68,10 +81,10 @@ export default function Sites({ data: d0 }) {
         actuals: x.actuals.filter((t) => t.site_id !== s.id),
       }));
     } catch (x) {
-      setErr(x.message);
+      setErr(/** @type {Error} */ (x).message);
     }
   };
-  const addTier = async (sid) => {
+  const addTier = async (/** @type {number} */ sid) => {
     setErr('');
     try {
       const r = await api('/api/tiers', {
@@ -88,7 +101,7 @@ export default function Sites({ data: d0 }) {
       });
       setD((x) => ({ ...x, tiers: [...x.tiers, r.tier] }));
     } catch (x) {
-      setErr(x.message);
+      setErr(/** @type {Error} */ (x).message);
     }
   };
   return (
