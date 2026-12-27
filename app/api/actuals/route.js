@@ -3,7 +3,10 @@ import { db, plain } from '@/lib/db';
 import { monthDate } from '@/lib/fields';
 export const dynamic = 'force-dynamic';
 const UPSERT =
-  "INSERT INTO hs_actuals (user_id, site_id, month, visitors, tickets_jmd, note) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (site_id, month) DO UPDATE SET visitors = EXCLUDED.visitors, tickets_jmd = EXCLUDED.tickets_jmd, note = EXCLUDED.note RETURNING id, site_id, to_char(month, 'YYYY-MM') AS month, visitors, tickets_jmd, note";
+  'INSERT INTO hs_actuals (user_id, site_id, month, visitors, tickets_jmd, note) VALUES ' +
+  '($1,$2,$3,$4,$5,$6) ON CONFLICT (site_id, month) DO UPDATE SET visitors = EXCLUDED.visitors, ' +
+  'tickets_jmd = EXCLUDED.tickets_jmd, note = EXCLUDED.note RETURNING id, site_id, ' +
+  "to_char(month, 'YYYY-MM') AS month, visitors, tickets_jmd, note";
 export const POST = handler(db, async ({ user, body }) => {
   const sid = int(body.site_id);
   if (!(await db.one('SELECT id FROM hs_sites WHERE id = $1 AND user_id = $2', [sid, user.id])))
