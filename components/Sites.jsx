@@ -27,7 +27,7 @@ const BLANK = {
   sensitivity: 1,
   condition: 70,
   fx: 157,
-  color: '#92400e',
+  color: '#7c4a2d',
 };
 
 /** @param {{ data: import('@/lib/types').AllData }} props */

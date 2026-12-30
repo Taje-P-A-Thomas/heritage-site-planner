@@ -38,7 +38,7 @@ Each fictional site, inspired by Jamaican great houses and the archaeology of Po
 |---|---|
 | **Languages** | JavaScript (JSX), SQL, CSS |
 | **Tools** | Next.js 15 (App Router), React 19, Server Actions, Route Handlers, Neon Postgres (pg), shared @pillar/core package (sign-in, database, SVG charts), Vercel, scenario simulation model, SVG charts |
-| **Architecture** | Browser → Next.js 15 App Router on Vercel (React Server Components and Server Actions) → five-year visitor, revenue and condition simulation → shared core: cookie sessions with scrypt-hashed passwords → Neon Postgres (own table prefix) |
+| **Architecture** | Browser → Next.js 15 App Router on Vercel (React Server Components and Server Actions) → five-year visitor, revenue and condition simulation → shared core: hashed cookie session tokens, scrypt-hashed passwords, activity log and owner view → Neon Postgres (own table prefix) |
 
 ## Accessibility and quality
 
@@ -48,6 +48,46 @@ Each fictional site, inspired by Jamaican great houses and the archaeology of Po
 - Loading, error and "page not found" screens, so nothing ever shows a blank page.
 - A share image and preview text for links posted in chats and social apps.
 - Security headers (HSTS, no-sniff, frame and referrer rules) on every response.
+
+## Accounts, owner view and your data
+
+- **Accounts.** Email and password sign-up (scrypt with a salt per password), or one tap on the shared demo account. The session cookie holds a random 32-byte token and the database keeps only its SHA-256 hash; sessions last 30 days. Wrong passwords are limited per email (5) and per address (20) in 15 minutes, counted in Postgres.
+- **Your records only.** Every API route needs a signed-in account and looks records up together with the account's id, so nobody can read or change someone else's rows (a test checks every route for this).
+- **Your account** (`/account`): change your name, download everything you saved (one JSON file, or a CSV per table), see your recent activity, sign out other devices, or delete the account and all its data.
+- **Owner view** (`/admin`): accounts with their role, records and last visit, recent activity across the app, rows per table and data-health checks (database response time, demo freshness, old sessions, sign-in lockouts). Owners can change roles. The demo account sees a read-only version with every other person's name and email hidden.
+- **Activity log.** Every sign-in, sign-out and change through the API is written to `hs_activity` (what and when, never passwords, tokens or form contents). The newest 500 entries per account are kept, for 90 days.
+- **When the database is away,** the sign-in page and every save say so plainly instead of failing silently, and requests time out after 25 seconds with a clear message.
+
+### Colour
+
+One primary button colour (the brand, solid, with white text at 4.5:1 contrast or better), green only for done or confirmed, amber for pending or needs a look, red only for errors and delete buttons, and calm white or grey for everything else. A test checks every brand colour against these rules. Brand colour moved from amber brown `#92400e` to a deeper earth brown `#7c4a2d` (and `#78350f` → `#5c3a24`), so the main buttons no longer look like "needs attention" warnings.
+
+### Data model
+
+Shared tables: `hs_users` (email, name, password hash, `role` = member or owner, last seen), `hs_sessions` (token hash, expiry), `hs_login_attempts` and `hs_activity`. This app's own tables, each tied to an account:
+
+| Table | Holds |
+|---|---|
+| `hs_sites` | Sites |
+| `hs_tiers` | Ticket tiers |
+| `hs_scenarios` | Scenarios |
+| `hs_actuals` | Monthly actuals |
+
+### API
+
+| Method | Path | Who |
+|---|---|---|
+| POST | `/api/actuals` | signed in, own records only |
+| DELETE | `/api/actuals/:id` | signed in, own records only |
+| GET | `/api/health` | public |
+| POST | `/api/scenarios` | signed in, own records only |
+| PATCH, DELETE | `/api/scenarios/:id` | signed in, own records only |
+| GET | `/api/simulate` | signed in, own records only |
+| GET, POST | `/api/sites` | signed in, own records only |
+| PATCH, DELETE | `/api/sites/:id` | signed in, own records only |
+| POST | `/api/tiers` | signed in, own records only |
+| PATCH, DELETE | `/api/tiers/:id` | signed in, own records only |
+| GET | `/api/account/export?format=json` or `?format=csv&table=<name>` | signed in, own records only |
 
 ## Outcome
 
@@ -77,7 +117,7 @@ Open http://localhost:3108 and press **Explore the demo account**. The app creat
 2. In Vercel, import this repository as a new project. Leave **Root Directory** empty; Next.js is detected automatically.
 3. Add one environment variable, `DATABASE_URL`, with the Neon string, and deploy.
 
-Sign-in uses the database, so no other key is needed. The app's tables have their own prefix, so it can share a database with my other apps.
+Sign-in uses the database, so no other key is needed. Optionally, set `ADMIN_EMAILS` (comma-separated account emails) to choose who gets the owner view. Optionally, set `ADMIN_EMAILS` (comma-separated account emails) to choose who gets the owner view. The app's tables have their own prefix, so it can share a database with my other apps.
 
 ## Code layout
 
