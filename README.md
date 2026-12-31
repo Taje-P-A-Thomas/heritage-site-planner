@@ -8,7 +8,16 @@ Balance visitor revenue against the cost of keeping a heritage site standing, wi
 **Portfolio pillar:** Ventures & Strategy  
 **More of my work:** [all projects](https://github.com/Taje-P-A-Thomas?tab=repositories)
 
-![Screenshot](docs/screenshot.jpg)
+## Screenshots
+
+![Heritage sites: visitors, ticket revenue, preservation cover and condition after five years](docs/screenshots/sites.jpg)
+_Heritage sites: visitors, ticket revenue, preservation cover and condition after five years._
+
+![Scenarios: levers for price, timed entry and the preservation fund, compared side by side](docs/screenshots/scenarios.jpg)
+_Scenarios: levers for price, timed entry and the preservation fund, compared side by side._
+
+![Owner view (read-only in the demo): accounts, data health and records by table](docs/screenshots/owner-view.jpg)
+_Owner view (read-only in the demo): accounts, data health and records by table._
 
 ## The problem
 
