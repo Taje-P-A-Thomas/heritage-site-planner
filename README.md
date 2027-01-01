@@ -4,6 +4,8 @@
 
 Balance visitor revenue against the cost of keeping a heritage site standing, with five-year scenarios for revenue, crowding and condition.
 
+Designed and Developed by Tajé Pierre André Thomas.
+
 **Live demo:** https://taje-heritage-simulator.vercel.app  
 **Portfolio pillar:** Ventures & Strategy  
 **More of my work:** [all projects](https://github.com/Taje-P-A-Thomas?tab=repositories)
